@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-CL"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Elena y Gastón salvan el mundo</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -22,17 +22,11 @@ button.icon{border-color:#494565;padding:8px}.icon svg{width:18px;height:18px;st
 #cabinet{position:relative;box-shadow:0 0 0 3px #4b456b,0 0 0 6px #0a0818,0 24px 60px #08051980;isolation:isolate}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;outline:0}
 #cabinet:fullscreen{background:#080619;display:grid;place-items:center}#cabinet:fullscreen canvas{width:min(100vw,177.77778dvh)}
-#cabinet:fullscreen #pad{position:absolute;bottom:2px;left:0;right:0;opacity:.75}
-#play[data-opening="true"] #pad,#play[data-opening="true"] .controls,
-#play[data-ending="true"] #pad,#play[data-ending="true"] .controls{display:none}
+#play[data-opening="true"] .controls,#play[data-ending="true"] .controls{display:none}
 #play[data-opening="true"] #help{padding-top:10px}
 #introButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
 #introButtons button{border:1px solid #514766}
 #play[data-opening="false"] #introButtons{display:none}
-#pad{display:none;justify-content:space-between;touch-action:none;padding:7px 2px;user-select:none;-webkit-user-select:none}
-#pad div{display:flex;align-items:center;gap:3px}#pad button{background:#312b50;width:clamp(26px,9vw,56px);height:43px;padding:0;font-size:16px;color:white}
-#pad button:active{background:#784057}
-#pad button:nth-child(1){color:#ffce4f}#pad button:nth-child(3){color:#41f4da}
 .controls{padding:18px 0 0;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:14px;color:#c6c4da;position:relative}
 .keys{gap:9px}.keys b{color:var(--mint)}#keys2 b{color:var(--gold)}
 kbd{font:bold 13px/1.6 Consolas,monospace;color:#eeeafa;border:1px solid #514969;border-bottom-width:3px;padding:1px 6px;border-radius:5px;background:#28253f}
@@ -83,10 +77,129 @@ input,textarea{padding:10px 14px;border:1px solid #514969;border-radius:6px;back
 @media(max-width:880px){#options span{display:none}}
 @media(max-width:410px){.brand{display:none}header>.group{width:100%;justify-content:space-between}.mixer{padding:12px 15px}.mixChannel{margin:12px 0}}
 @media(max-height:470px){.mixHead{padding:5px 12px}.mixer{padding:8px 14px}.mixChannel{margin:5px 0}.nowPlaying{padding:4px 8px}.nowPlaying svg{width:32px}.mixActions{padding-top:6px}.mixActions .cta{flex-basis:20%}.mixActions button{font-size:12px}}
-@media (pointer:coarse){#pad{display:flex}}
 @media(max-width:780px){header{height:56px}.brand span{display:none}button{padding:6px 8px}main{width:calc(100vw - 20px)}.controls{font-size:12px}.keys{gap:6px}kbd{font-size:11px;padding:1px 4px}.help{font-size:12px}}
 @media(max-width:430px){.icon{padding:6px!important}.tabs,.group{gap:2px}.brand svg{width:24px}.keys{flex-wrap:wrap}}
 @media(max-width:355px){.brand{display:none}.tabs button{font-size:12px;padding:6px}.group{width:100%;justify-content:space-between}}
+/* La barra y los mandos son parte de la misma pantalla que el lienzo. */
+#touchBar{display:contents}
+#touchExpand,#touchPause,#touchSkip,#exitFull,#touchHint,#pad{display:none}
+.gameFull{overflow:hidden;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:100%}
+#play.touch .controls,#play.touch #help,#play.touch #introButtons{display:none}
+.touch #cabinet{
+ --room:calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ --size:clamp(118px,40vw,182px);
+ --gap:clamp(6px,2vw,16px);
+ background:radial-gradient(ellipse at center,#29234a,#100d22 80%);
+ display:grid;grid-template-columns:minmax(0,1fr);place-items:center stretch;align-content:center;
+ touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ -webkit-tap-highlight-color:transparent;
+}
+.touch #cabinet.expanded{
+ --room:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ position:fixed;inset:0;z-index:10;width:100%;height:100dvh;box-shadow:none;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ overscroll-behavior:none;touch-action:none;
+}
+.touch #cabinet #screen{
+ grid-area:1/1;justify-self:center;width:min(100%,var(--room)*16/9);min-width:0;
+ box-shadow:0 0 0 2px #504873;
+}
+.touch #touchBar{
+ grid-area:2/1;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;
+}
+.touch #touchBar :is(#touchExpand,#touchPause,#touchSkip){
+ display:flex;min-height:40px;padding:7px 12px;border-color:#59527b;background:#292442;color:white;
+}
+.touch #touchBar #touchExpand{
+ background:var(--gold);color:#211833;border-color:#eca34c;border-bottom-color:#e77c48;
+}
+.touch .expanded #touchBar #touchExpand{display:none}
+.touch .expanded #touchBar :is(#fullOptions,#exitFull){
+ display:flex;position:absolute;top:auto;bottom:auto;width:44px;height:40px;padding:8px;
+ background:#1c1933;border:1px solid #514969;
+}
+.touch .expanded #touchBar #fullOptions{left:8px;right:auto}
+.touch .expanded #touchBar #exitFull{right:8px}
+.touch #touchBar button:active{transform:translateY(2px)}
+.touch #touchHint:not(:empty){
+ display:block;grid-area:4/1;text-align:center;margin:5px auto 16px;max-width:390px;
+ padding:0 18px;color:#cbc8e9;font-size:14px;line-height:1.4;
+}
+.touch #pad{
+ grid-area:3/1;display:flex;flex-direction:column;gap:12px;padding:6px var(--gap) 12px;
+ pointer-events:none;touch-action:none;
+}
+.touch #cabinet.pair{--size:clamp(96px,min(39vw,(var(--room) - 56.25vw - 32px)/2),170px)}
+.touch #cabinet.pair #screen{width:min(100%,(var(--room) - 224px)*16/9)}
+.touch #cabinet.pair #touchHint{display:none}
+.gamepad{
+ display:flex;align-items:center;justify-content:space-between;--accent:var(--mint);
+}
+.gamepad:nth-child(2){--accent:var(--gold)}
+.gamepad strong{color:var(--accent);font:900 16px/1 Consolas,monospace}
+#cabinet:not(.pair) .gamepad strong{display:none}
+.dpad,.actions{width:var(--size);height:var(--size);position:relative;flex:none}
+.dpad,.actions button{pointer-events:auto;touch-action:none}
+.dpad{background:#100d24;box-shadow:inset 0 0 0 2px #352f54;border-radius:50%}
+.dpad::before,.dpad::after,.dpad button,.actions button{
+ position:absolute;display:flex;justify-content:center;align-items:center;padding:0;border:0;
+}
+.dpad::before{content:"";inset:26%;border-radius:50%;background:#373157}
+.dpad::after{content:"";inset:40%;border-radius:50%;background:#211d3d;box-shadow:inset 0 2px 3px #0c091e}
+.dpad button{
+ width:34%;height:34%;background:#433c6c;border-radius:18%;
+ box-shadow:inset 0 2px #6c639c,0 4px #0a0818;
+}
+.dpad button::before{content:"";width:43%;height:30%;background:var(--accent);clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(var(--angle,0deg))}
+.dpad button:nth-child(1){left:33%;top:0}
+.dpad button:nth-child(2){top:33%;left:0;--angle:-90deg}
+.dpad button:nth-child(3){top:33%;right:0;--angle:90deg}
+.dpad button:nth-child(4){left:33%;bottom:0;--angle:180deg}
+.dpad button.down{background:var(--accent);box-shadow:inset 0 3px #100d2445}
+.dpad button.down::before{background:var(--ink)}
+.actions button{
+ width:46%;height:46%;border-radius:50%;color:var(--ink);gap:3%;flex-direction:column;
+ font:900 clamp(10px,var(--size)*.078,14px)/1 'Segoe UI',sans-serif;text-transform:uppercase;
+ box-shadow:inset 0 3px #ffffff69,inset 0 -4px #100d2438,0 4px 0 #0b081a,0 0 0 3px #0b081a;
+}
+.actions svg{width:39%;height:39%;fill:currentColor}
+.actions .hit{left:0;bottom:0;background:var(--mint)}
+.actions .jump{right:0;top:27%;background:var(--gold)}
+.actions .power{top:0;left:0;background:#ff80a9}
+.actions button.down{transform:translateY(3px);filter:brightness(1.2);box-shadow:inset 0 3px #100d2450}
+.minigame .actions .power{display:none}
+.minigame .actions .hit{bottom:27%}
+
+/* En horizontal se reservan los laterales para los pulgares, sin cubrir la escena. */
+@media (min-aspect-ratio:1/1),(min-aspect-ratio:4/5) and (max-height:550px){
+ .touch #cabinet.playing{--size:clamp(106px,min(17vw,42dvh),184px);--gap:clamp(5px,1vw,12px)}
+ .touch #cabinet.playing.pair{--size:clamp(84px,min(17vw,(var(--room) - 36px)/2),174px)}
+ .touch #cabinet.playing #screen{width:min(100% - (var(--size) + 2 * var(--gap))*2,var(--room)*16/9)}
+ .touch #pad{grid-area:1/1;flex-direction:row;justify-content:space-between;padding:0 var(--gap)}
+ .touch #cabinet:not(.pair) .gamepad{width:100%}
+ .touch .pair .gamepad{flex-direction:column;gap:7px}
+ .touch #touchHint:not(:empty){display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-height:330px){
+ header{height:48px}
+ .touch #cabinet:not(.expanded).pair .gamepad{gap:0}
+ .touch #cabinet:not(.expanded).pair .gamepad strong{display:none}
+ .touch #cabinet:not(.expanded).pair{--size:clamp(80px,min(17vw,var(--room)/2),132px)}
+}
+@media (max-height:750px){
+ .touch #touchHint:not(:empty){display:none}
+}
+/* Al reducir la escena, conservar los trazos de un píxel de las letras. */
+@media (max-resolution:1.49dppx) and (max-width:800px){
+ .touch #screen{image-rendering:auto}
+}
+@media (max-width:360px){
+ .touch #touchBar{gap:6px}
+ .touch #touchBar button{font-size:12px}
+}
+
 </style></head>
 <body><main>
 <header>
@@ -102,7 +215,13 @@ input,textarea{padding:10px 14px;border:1px solid #514969;border-radius:6px;back
 </header>
 <section id="play" data-opening="true">
 <div id="cabinet">
+<div id="touchBar">
 <button id="fullOptions" class="icon" aria-label="Opciones de sonido" aria-haspopup="dialog" title="Opciones de sonido (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="10.5" cy="18" r="2.5"/></svg></button>
+<button id="touchExpand" class="icon cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>Pantalla completa</button>
+<button id="touchPause" class="icon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg>Pausa</button>
+<button id="touchSkip" hidden>Saltar intro</button>
+<button id="exitFull" class="icon" aria-label="Salir de pantalla completa" title="Salir de pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button>
+</div>
 <dialog id="audioOptions" aria-labelledby="mixTitle">
  <div class="mixHead"><h2 id="mixTitle">OPCIONES</h2><button id="dismissAudio" aria-label="Cerrar opciones">×</button></div>
  <div class="mixer">
@@ -127,7 +246,23 @@ input,textarea{padding:10px 14px;border:1px solid #514969;border-radius:6px;back
  </div>
 </dialog>
 <canvas id="screen" width="480" height="270" tabindex="0" aria-label="Elena y Gastón salvan el mundo. Esc salta la introducción. En la portada pulsa Enter para elegir personajes o R para repetir la intro."></canvas>
-<div id="pad"><div><button data-key="KeyA" aria-label="Izquierda">◀</button><button data-key="KeyW" aria-label="Arriba">▲</button><button data-key="KeyS" aria-label="Abajo">▼</button><button data-key="KeyD" aria-label="Derecha">▶</button></div><div><button data-key="KeyP" aria-label="Pausa">Ⅱ</button><button data-key="KeyF" aria-label="Golpear, recoger la caja o lanzar un bloque">✹</button><button data-key="KeyG" aria-label="Saltar">↑</button><button data-key="KeyH" aria-label="Superataque">★</button></div></div>
+<div id="pad" hidden>
+ <div class="gamepad" role="group" aria-label="Jugador 1">
+  <div class="dpad">
+   <button data-key="KeyW" aria-label="Arriba"></button>
+   <button data-key="KeyA" aria-label="Izquierda"></button>
+   <button data-key="KeyD" aria-label="Derecha"></button>
+   <button data-key="KeyS" aria-label="Abajo"></button>
+  </div>
+  <strong>J1</strong>
+  <div class="actions">
+   <button class="hit" data-key="KeyF" aria-label="Golpear, recoger o lanzar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 5.4L20 3l-1.4 6L24 12l-5.4 2.5L21 21l-6.4-2.4L12 24l-2.6-5.4L3 21l2-6.5L0 12l5.4-3L4 3l5.4 2.4Z"/></svg>Golpe</button>
+   <button class="jump" data-key="KeyG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 13 12 2l11 11-3 3-8-8-8 8zm0 7 11-11 11 11-3 3-8-8-8 8z"/></svg>Salto</button>
+   <button class="power" data-key="KeyH" aria-label="Superataque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 0 3.6 7.7L24 9l-6 6 1.4 8.6L12 19.5l-7.4 4.1L6 15 0 9l8.4-1.3Z"/></svg>Súper</button>
+  </div>
+ </div>
+</div>
+<p id="touchHint"></p>
 </div>
 <div id="introButtons"><button id="replay">Ver intro de nuevo</button><button id="bossRush" hidden>Boss Rush</button><button id="freeBonus" hidden>Bonus</button><button id="skipOpening" class="cta">Saltar intro</button></div>
 <div class="controls">
@@ -153,6 +288,7 @@ input,textarea{padding:10px 14px;border:1px solid #514969;border-radius:6px;back
 <p><strong>Patines en Lampa</strong> acompaña el camino al colegio, <strong>Recreo eléctrico</strong> suena en el Pumahue y <strong>Bajada a Viña</strong> sigue al equipo desde Canal Beagle hasta 2 Norte. Cuando aparece un jefe, suena <strong>Alerta robot</strong>.</p>
 <p>Abre <strong>Opciones</strong> con <kbd>O</kbd> para ajustar la música y los efectos por separado. La pelea se detiene mientras eliges el volumen. Pulsa <strong>Probar golpe</strong> y luego <strong>Listo</strong> para volver. La tecla <kbd>N</kbd> silencia la música y <kbd>M</kbd> silencia todo el juego.</p>
 <h2>Cómo hacer los ataques</h2>
+<p>En el teléfono, toca <strong>Pantalla completa</strong> y gira el equipo en horizontal. Al comenzar la pelea, usa la cruceta para moverte y los botones <strong>Golpe</strong>, <strong>Salto</strong> y <strong>Súper</strong> para atacar. Puedes deslizar un dedo para cambiar de dirección mientras atacas con otro. Si eligen dos jugadores, cada uno tendrá su propio mando.</p>
 <p>En la selección de personajes, pulsa <kbd>T</kbd> para practicar. Los robots se quedan quietos y recuperan su energía. Pulsa <kbd>Esc</kbd> o elige <strong>Salir</strong> para volver.</p>
 <ul>
 <li><strong>Combo de tres golpes.</strong> En el suelo y sin bloques, pulsa tres veces el botón de golpe o mantenlo apretado. Usa <kbd>F</kbd> para J1, <kbd>J</kbd> para J2 o <kbd>✹</kbd> en la pantalla táctil. El tercer golpe es el remate. Si marcas cada golpe a mano puedes encadenarlos más rápido.</li>
@@ -7393,15 +7529,15 @@ const opening=(()=>{
   if(s>.78){
    for(let j=0;j<10;j++)sparkle(40+j*45,19+((j*37)%73),R(1.4+1.4*sin(s*3+j)),j%2?gold:white);
    cut(8,214,196,29,'#624366');cut(10,215,192,25,ink);
-   txt('PRESIONA ENTER',106,221,2,s%1.4<1?gold:white);
+   txt(touch?.active?'CAMPAÑA':'PRESIONA ENTER',106,221,2,s%1.4<1?gold:white);
    const d=R(2*sin(s*6));txt('>',17+d,224,1,mint);txt('<',195-d,224,1,mint);
    for(const [x,w,col,shade,key,label] of [[210,138,pink,'#a33164','X','BOSS RUSH'],[354,118,mint,'#187588','B','BONUS']]){
     cut(x,214,w,29,shade);cut(x,214,w,26,col);
-    cut(x+5,219,17,16,ink,2);txt(key,x+13,224,1,white);
-    txt(label,x+w/2+10,220,2,ink);
+    if(!touch?.active){cut(x+5,219,17,16,ink,2);txt(key,x+13,224,1,white)}
+    txt(label,x+w/2+(touch?.active?0:10),220,2,ink);
    }
    sparkle(460,226,3,white);
-   txt('R   VER INTRO DE NUEVO',240,251,1,lilac);
+   txt(touch?.active?'VER INTRO DE NUEVO':'R   VER INTRO DE NUEVO',240,251,1,lilac);
    if(menu)zones.push([156,244,168,24,replayIntro],[207,211,144,33,openRushMenu],[351,211,126,33,openBonusMenu],[0,0,480,243,enterMenu]);
   }
  }
@@ -8838,7 +8974,7 @@ function collectBlocks(p,i){
  p.ammo=3;p.collected=true;p.releaseHit=true;p.queued=0;
  resetSeries(p);
  burst(b.x,b.y-10,gold,10);sound(3);
- say('J'+(i+1)+'  ¡3 BLOQUES!  '+(i?'J':'F')+' PARA LANZAR',1.25);
+ say('J'+(i+1)+'  ¡3 BLOQUES!  '+(touch?.active?'GOLPE':i?'J':'F')+' PARA LANZAR',1.25);
  return true;
 }
 // El bloque se descuenta al salir de la mano. Si interrumpen al héroe
@@ -11704,7 +11840,7 @@ function createLetterBonus(preview=false){
    box(p.slot*width,223,width,2,k);tile(u-r,230,21,15,k);label('J'+(p.slot+1),u-r+10,234,1,ink);
    label(heroes[p.id].name,u-r+27,231,2,white,'left');
    label(formatPesos(p.score*1200),u+r-2,231,2,gold,'right');
-   const keys=team.length===1?'A/D o < > elige    F o J confirma':p.slot?'< > elige    J confirma':'A/D elige    F confirma';
+   const keys=touch?.active?'< > elige    Golpe confirma':team.length===1?'A/D o < > elige    F o J confirma':p.slot?'< > elige    J confirma':'A/D elige    F confirma';
    label(keys,u,255,1,k);
   }
   if(team.length===2)box(239,30,2,240,ink);
@@ -11952,7 +12088,7 @@ function createBonusGame(preview=-1){
     box(0,223,480,47,ink);
     for(const p of team){
       const x=p.slot*width,u=x+width/2,color=accent(p);
-      const hint=team.length===1?
+      const hint=touch?.active?['< > MUEVE   MANTÉN GOLPE','CRUCETA MUEVE   GOLPE RECOGE'][stage]:team.length===1?
         ['A/D O < > MUEVE    F O J CEPILLA','WASD O FLECHAS MUEVE    F O J RECOGE'][stage]:
         [['A/D MUEVE   F CEPILLA','WASD MUEVE   F RECOGE'],
          ['< > MUEVE   J CEPILLA','FLECHAS MUEVE   J RECOGE']][p.slot][stage];
@@ -12254,7 +12390,8 @@ function createBonusGame(preview=-1){
     if(target&&p.piles.length){
       const x=R(target.x),y=R(target.y-36+2*sin(elapsed*6));
       bevel(x-9,y-1,18,17,ink);bevel(x-7,y+1,14,12,accent(p));
-      text(p.slot?'J':'F',x,y+4,1,ink);
+      if(touch?.active)studyIcon(4,x,y+7,ink);
+      else text(p.slot?'J':'F',x,y+4,1,ink);
       for(let i=0;i<4;i++)box(x-3+i,y+16+i,7-2*i,1,ink);
     }
     if(digging(p)&&p.error===p.scoop)tag('Más cerca',bounds(p.x,35,width-35),p.y-57,pink);
@@ -12646,8 +12783,11 @@ const bonusMenu=(()=>{
     box(0,225,480,45,'#100d25f2');
     txt(hints[index],240,230,1,white);
     button(11,244,104,19,'<  Volver',()=>leaveBonusMenu(),'#483960',white);
-    txt('< >  Elige un bonus',133,251,1,mint,'left');
-    txt('Enter  /  Elegir personajes',466,251,1,gold,'right');
+    if(touch?.active)txt('Toca una tarjeta para elegir el bonus',295,251,1,mint);
+    else{
+      txt('< >  Elige un bonus',133,251,1,mint,'left');
+      txt('Enter  /  Elegir personajes',466,251,1,gold,'right');
+    }
   }
   function playerCard(index,id,n,amount,count){
     const x=count===1?240:127+n*226,y=72,col=n?gold:mint;
@@ -12689,7 +12829,7 @@ const bonusMenu=(()=>{
     cut(240-w/2,41,w,24,ink);txt(name,240,46,2,palette[index]);
     ids.forEach((id,n)=>playerCard(index,id,n,amounts[n],ids.length));
     box(0,212,480,58,'#100d25f2');
-    txt('Flechas para elegir  /  Enter para confirmar',240,217,1,lilac);
+    txt(touch?.active?'Toca una opción':'Flechas para elegir  /  Enter para confirmar',240,217,1,lilac);
     ['Repetir','Elegir bonus','Menú principal'].forEach((s,i)=>{
       const on=i===option;
       button(10+156*i,233,148,27,on?'> '+s+' <':s,()=>bonusResultAction(i),
@@ -12921,7 +13061,7 @@ const loot=(()=>{
     // encima de las etiquetas de los personajes al acercarse.
     const tags=players.flatMap((p,i)=>p.hp&&!p.superMove&&Math.abs(p.x-b.x)<62&&Math.abs(p.y-b.y)<22?[i?'J':'F']:[]);
     if(tags.length){
-     const label=tags.join('/')+' ROMPER',w=label.length*6+8;
+     const label=touch?.active?'GOLPE / ROMPER':tags.join('/')+' ROMPER',w=label.length*6+8;
      const mid=clamp(x,w/2,480-w/2);
      const top=Math.min(y-78,...players.filter(p=>p.hp&&Math.abs(p.x-b.x)<62).map(p=>p.y-78));
      cut(mid-w/2,top,w,12,ink,2);txt(label,mid,top+3,1,gold);
@@ -12945,7 +13085,7 @@ const loot=(()=>{
    sparkle(x-12,top-14,2,white);sparkle(x+12,top-8-bob,2,rewards[b.kind].life?mint:gold);
    const keys=players.flatMap((p,i)=>canTake(p,b)?[i?'J':'F']:[]);
    if(keys.length){
-    const label='TOMAR '+b.kind.toUpperCase(),key=keys.join('/');
+    const label='TOMAR '+b.kind.toUpperCase(),key=touch?.active?'GOLPE':keys.join('/');
     const w=label.length*6+key.length*6+22;
     const left=clamp(x-w/2,2,478-w);
     const v=Math.round(Math.min(y-84,...players.filter(p=>p.hp&&Math.abs(p.x-b.x)<75).map(p=>p.y-84)));
@@ -13092,7 +13232,7 @@ function paintRushNext(){
  txt(next.name,240,195,2,white);
  txt('VIDA COMPLETA   /   CONSERVAS LA CARGA DEL SÚPER',240,218,1,lilac);
  box(0,230,480,2,ink);box(0,230,Math.round(480*(1-rush.delay/2)),2,mint);
- button(158,240,164,20,'ENTER  /  ADELANTAR >',startRushRound);
+ button(158,240,164,20,touch?.active?'ADELANTAR >':'ENTER  /  ADELANTAR >',startRushRound);
  pauseButton();
  if(mode==='pause')paintRunMenu();
 }
@@ -13250,7 +13390,7 @@ function paintBossBoard(){
   button(80,236,25,24,'<',()=>cycleRushDifficulty(-1),'#494071',white);
   button(110,236,72,24,label,()=>cycleRushDifficulty(1),'#35284f',color);
   button(187,236,25,24,'>',()=>cycleRushDifficulty(1),'#494071',white);
-  button(218,236,253,24,'Enter   /   Elegir personajes   >',()=>chooseBoss(index),gold);
+  button(218,236,253,24,touch?.active?'Elegir personajes   >':'Enter   /   Elegir personajes   >',()=>chooseBoss(index),gold);
  }
  header();
  for(let i=0;i<6;i++)entry(i);
@@ -14061,6 +14201,7 @@ function adjustVolumes(changes){
 function openOptions(){
  const dialog=$('audioOptions');
  if(dialog.open)return;
+ touch?.reset();
  held.clear();pushed.clear();
  if(mode==='bonus')bonusGame.clearInput();
  for(const p of players){
@@ -14116,6 +14257,131 @@ function initAudio(){
  };
 }
 
+// Los mandos comparten las pulsaciones del teclado, incluidos los dobles toques.
+function initTouch(){
+ const cabinet=$('cabinet'),pad=$('pad'),play=$('play');
+ const first=pad.firstElementChild,second=first.cloneNode(true);
+ const player2={KeyW:'ArrowUp',KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyS:'ArrowDown',KeyF:'KeyJ',KeyG:'KeyK',KeyH:'KeyL'};
+ second.setAttribute('aria-label','Jugador 2');
+ second.querySelector('strong').textContent='J2';
+ for(const b of second.querySelectorAll('button'))b.dataset.key=player2[b.dataset.key];
+ pad.append(second);
+ const buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]));
+ const keyboard=new Set(),fingers=new Map();
+ const pressed=code=>[...fingers.values()].some(keys=>keys.includes(code));
+
+ // Soltar un dedo nunca debe interrumpir la acción que mantiene otro dedo.
+ function setKeys(id,keys=[]){
+  const before=fingers.get(id)||[];
+  const added=keys.filter(code=>!pressed(code));
+  fingers.set(id,keys);
+  for(const code of before)if(!pressed(code)){
+   buttons.get(code).classList.remove('down');
+   if(!keyboard.has(code))release(code);
+  }
+  for(const code of added){
+   buttons.get(code).classList.add('down');
+   if(!keyboard.has(code))key(code);
+  }
+ }
+ function lift(id){
+  if(!fingers.has(id))return;
+  setKeys(id);
+  fingers.delete(id);
+ }
+ function reset(){
+  for(const id of fingers.keys())lift(id);
+ }
+ function directions(area,e){
+  const r=area.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  const dx=Math.abs(x),dy=Math.abs(y),keys=[];
+  // Centro neutro, ocho direcciones. En el bonus de secuencias, una por vez.
+  if(Math.max(dx,dy)<.105)return keys;
+  const single=mode==='bonus'&&bonusIndex>=2;
+  if(dx>=(single?dy:dy*.45))keys.push(x<0?'KeyA':'KeyD');
+  if(dy>(single?dx:dx*.45))keys.push(y<0?'KeyW':'KeyS');
+  return second.contains(area)?keys.map(k=>player2[k]):keys;
+ }
+ for(const area of pad.querySelectorAll('.dpad,.actions button')){
+  const code=area.dataset.key;
+  area.onpointerdown=e=>{
+   if(e.button!==0)return;
+   e.preventDefault();prepareSound();
+   area.setPointerCapture(e.pointerId);
+   setKeys(e.pointerId,code?[code]:directions(area,e));
+  };
+  if(!code)area.onpointermove=e=>{
+   if(fingers.has(e.pointerId))setKeys(e.pointerId,directions(area,e));
+  };
+  area.onlostpointercapture=area.onpointercancel=area.onpointerup=e=>lift(e.pointerId);
+ }
+ pad.oncontextmenu=e=>e.preventDefault();
+ addEventListener('blur',()=>{keyboard.clear();reset()});
+ matchMedia('(orientation: landscape)').addEventListener('change',reset);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+
+ function update(){
+  const playing=mode==='play'||mode==='bonus';
+  pad.hidden=!playing;
+  second.hidden=seats!==2;
+  cabinet.classList.toggle('playing',playing);
+  cabinet.classList.toggle('pair',playing&&seats===2);
+  cabinet.classList.toggle('minigame',mode==='bonus');
+  $('touchPause').hidden=!playing&&mode!=='rushNext';
+  const action={intro:'Saltar intro',title:'Jugar campaña',pause:'Continuar',ending:'Saltar escena',bossIntro:'Saltar escena'}[mode];
+  $('touchSkip').hidden=!action;
+  $('touchSkip').textContent=action||'';
+  $('touchHint').textContent=mode==='intro'?'Gira el teléfono para jugar en horizontal.':
+   mode==='title'?'Toca un modo de juego para empezar.':
+   mode==='play'?'Desliza el dedo en la cruceta para moverte. Toca dos veces a un lado y mantén para correr.':
+   mode==='select'||mode==='rushSelect'||mode==='bonusSelect'?'Elige cuántos juegan y toca los personajes.':'';
+ }
+ $('touchPause').onclick=()=>key('KeyP');
+ $('touchSkip').onclick=()=>{prepareSound();key(mode==='pause'?'KeyP':'Enter')};
+ function activate(){
+  play.classList.add('touch');
+  canvas.setAttribute('aria-label','Elena y Gastón salvan el mundo. Toca las opciones en la pantalla para jugar.');
+ }
+ if(matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(hover: none)').matches)activate();
+ // En equipos híbridos el ratón puede ser el puntero principal.
+ addEventListener('pointerdown',function detect(e){
+  if(e.pointerType!=='touch')return;
+  activate();removeEventListener('pointerdown',detect);
+ });
+
+ const fullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function expanded(on){
+  reset();
+  cabinet.classList.toggle('expanded',on);
+  document.documentElement.classList.toggle('gameFull',on);
+  canvas.focus({preventScroll:true});
+ }
+ const sync=()=>expanded(fullscreen()===cabinet);
+ // Si el navegador no permite ampliar elementos HTML, usar toda la ventana.
+ function fallback(){
+  if(play.classList.contains('touch'))expanded(true);
+  else $('full').title='Usa F11 para ampliar la ventana';
+ }
+ document.addEventListener('fullscreenchange',sync);
+ document.addEventListener('webkitfullscreenchange',sync);
+ cabinet.addEventListener('webkitfullscreenerror',fallback);
+ $('full').onclick=$('touchExpand').onclick=async()=>{
+  if(play.classList.contains('touch'))prepareSound();
+  try{
+   if(cabinet.requestFullscreen)await cabinet.requestFullscreen({navigationUI:'hide'});
+   else if(cabinet.webkitRequestFullscreen)await cabinet.webkitRequestFullscreen();
+   else fallback();
+  }catch{fallback()}
+ };
+ $('exitFull').onclick=async()=>{
+  if(!fullscreen())return expanded(false);
+  if(document.exitFullscreen)await document.exitFullscreen();
+  else document.webkitExitFullscreen();
+ };
+ return {update,reset,keyboard,pressed,get active(){return play.classList.contains('touch')}};
+}
+
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('screen'), c=canvas.getContext('2d',{alpha:false});
 c.imageSmoothingEnabled=false;
@@ -14156,7 +14422,10 @@ let checkpoint=[],practice=false,clockFight=0,shots=[],rings=[],boxes=[];
 const held=new Set(),pushed=new Map(),zones=[];
 const clamp=(a,b,d)=>Math.max(b,Math.min(a,d)),move=(v,a)=>Math.sign(v)*Math.min(Math.abs(v),a);
 initAudio();
+// La simulación de las pruebas de combate también funciona sin interfaz web.
+const touch=typeof initTouch==='function'?initTouch():null;
 function tip(){
+ touch?.update();
  $('play').setAttribute('data-opening',String(mode==='intro'||mode==='title'));
  $('play').setAttribute('data-ending',String(['ending','bossIntro','bonusMenu','bonusSelect','bonusResult','rushMenu','rushSelect','rushResult','rushNext'].includes(mode)));
  $('bossRush').hidden=$('freeBonus').hidden=mode!=='title';
@@ -14198,6 +14467,7 @@ $('bossRush').onclick=()=>{prepareSound();openRushMenu()};
 $('freeBonus').onclick=()=>{prepareSound();openBonusMenu()};
 $('skipOpening').onclick=()=>{prepareSound();if(mode==='intro')skipIntro();else enterMenu()};
 function change(m){
+ touch?.reset();
  if(m!=='ending')ending=null;
  mode=m;moviePaused=false;held.clear();pushed.clear();zones.length=0;tip();
  $('fullOptions').setAttribute('class',m==='play'||m==='pause'||m==='bonus'?'icon inFight':'icon');
@@ -14299,9 +14569,13 @@ addEventListener('keydown',e=>{
  if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(e.code))return;
  e.preventDefault();if(e.repeat)return;
  if(e.code!=='KeyN'&&e.code!=='KeyM')prepareSound();
+ touch?.keyboard.add(e.code);
  key(e.code);
 });
-addEventListener('keyup',e=>release(e.code));
+addEventListener('keyup',e=>{
+ touch?.keyboard.delete(e.code);
+ if(!touch?.pressed(e.code))release(e.code);
+});
 addEventListener('blur',()=>{music.inactive=true;held.clear();pushed.clear();if(mode==='play'||mode==='bonus'||mode==='rushNext')pauseRun();else syncMusic()});
 addEventListener('focus',()=>{music.inactive=false;syncMusic()});
 addEventListener('visibilitychange',syncMusic);
@@ -14309,12 +14583,6 @@ function zoneAt(e){let b=canvas.getBoundingClientRect(),x=(e.clientX-b.x)*480/b.
  return zones.find(z=>x>=z[0]&&y>=z[1]&&x<z[0]+z[2]&&y<z[1]+z[3])}
 canvas.onpointermove=e=>canvas.style.cursor=zoneAt(e)||mode==='intro'&&!audioCtx&&!muted?'pointer':'default';
 canvas.onpointerdown=e=>{e.preventDefault();prepareSound();canvas.focus({preventScroll:true});zoneAt(e)?.[4]()};
-document.querySelectorAll('[data-key]').forEach(b=>{
- const k=b.dataset.key;
- b.onpointerdown=e=>{e.preventDefault();prepareSound();b.setPointerCapture(e.pointerId);key(k)};
- b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>release(k);
-});
-$('full').onclick=async()=>{try{await $('cabinet').requestFullscreen();canvas.focus()}catch{$('full').title='Usa F11 para ampliar la ventana'}};
 function tab(show){
  if(!show&&(mode==='play'||mode==='bonus'||mode==='rushNext'))pauseRun();
  $('guide').hidden=show;$('play').hidden=!show;$('full').hidden=$('options').hidden=!show;
@@ -14583,7 +14851,7 @@ function selection(){
   button(12,214,140,14,'< RIVAL / DIFICULTAD',openRushMenu,'#47395f',white);
   if(canBringEscorts()){
    txt('1 VIDA POR COMBATE',229,218,1,white);
-   button(307,214,161,14,'C   SECUACES DE JEFE   '+(rush.escorts?'SÍ':'NO'),toggleRushEscorts,
+   button(307,214,161,14,(touch?.active?'':'C   ')+'SECUACES DE JEFE   '+(rush.escorts?'SÍ':'NO'),toggleRushEscorts,
     rush.escorts?mint:'#54416e',rush.escorts?ink:white);
   }else txt('UNA VIDA POR JUGADOR EN CADA COMBATE',308,218,1,white);
  }else if(quickBonus){
@@ -14596,9 +14864,9 @@ function selection(){
    button(210,214,16,14,'>',()=>stageBy(1),'#40395e',white);
   }
   txt('0'+(stage+1)+' / '+stages[stage].name,143,218,1,white);
-  button(232,214,78,14,'X BOSS RUSH',openRushMenu,pink,ink);
-  button(315,214,62,14,'B  BONUS',openBonusMenu,mint,ink);
-  button(380,214,92,14,'T  PRÁCTICA',()=>startFight(true),'#463568',white);
+  button(232,214,78,14,touch?.active?'BOSS RUSH':'X BOSS RUSH',openRushMenu,pink,ink);
+  button(315,214,62,14,touch?.active?'BONUS':'B  BONUS',openBonusMenu,mint,ink);
+  button(380,214,92,14,touch?.active?'PRÁCTICA':'T  PRÁCTICA',()=>startFight(true),'#463568',white);
  }
  button(29,235,102,25,'1 JUGADOR',()=>count(1),seats===1?mint:'#353052',seats===1?ink:white);
  button(137,235,102,25,'2 JUGADORES',()=>count(2),seats===2?mint:'#353052',seats===2?ink:white);
@@ -14666,7 +14934,7 @@ function hud(){
    if(p.running)txt('CORRE',x+142,10,1,gold,'right');
    else if(p.ammo){
     drawBlock(c,x+69,13,1,3-p.ammo,0);
-    txt((p.superMove?'BLOQUES':(i?'J':'F')+' LANZAR')+' x'+p.ammo,x+145,10,1,gold,'right');
+    txt((p.superMove?'BLOQUES':touch?.active?'LANZAR':(i?'J':'F')+' LANZAR')+' x'+p.ammo,x+145,10,1,gold,'right');
    }
   }
   if(p.hits||p.showMove>0)paintCombo(p,i,x);
@@ -14683,7 +14951,7 @@ function hud(){
  }
  if(seats===1){
   cut(324,5,150,27,'#140e30e8');
-  txt('SÚPER  F + G',399,10,1,heroes[players[0].id].color);
+  txt(touch?.active?'BOTÓN SÚPER':'SÚPER  F + G',399,10,1,heroes[players[0].id].color);
   txt(practice?'MEJOR COMBO  x'+players[0].best:['SÚPER NACHAS','JEFE DEL SABOR','MÁQUINA DE TENIS','SUCULENTA ATTACK'][players[0].id],399,21,1,white);
  }
  const boss=foes.find(e=>e.boss||rush&&e.mini);
@@ -14771,7 +15039,7 @@ function paintFight(){
   if(!keys.length)continue;
   const x=clamp(Math.round(b.x-cam),49,431),y=Math.round(b.y)-86;
   cut(x-46,y,92,16,ink);cut(x-45,y+1,90,14,gold);
-  txt(keys.join('/')+' RECOGER x3',x,y+5,1,ink);
+  txt(touch?.active?'GOLPE / CAJA x3':keys.join('/')+' RECOGER x3',x,y+5,1,ink);
  }
  for(const m of motes){let x=m.x-cam;if(m.t>.12)sparkle(x,m.y,2,m.color);else box(x,m.y,2,2,m.color)}
  paintEnemyHealth();
@@ -14829,7 +15097,7 @@ function playOpening(dt){
   button(155,121,170,26,'P  CONTINUAR',pauseIntro);
  }else if(!muted&&(!audioCtx||audioCtx.state!=='running')){
   cut(8,8,152,16,'#130f2df0');
-  txt('ESPACIO / ACTIVAR SONIDO',84,13,1,mint);
+  txt(touch?.active?'TOCA PARA OÍR':'ESPACIO / ACTIVAR SONIDO',84,13,1,mint);
  }
 }
 // Al salir de la escena o del bonus, conservar el último cuadro para la transición.
